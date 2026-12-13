@@ -1,0 +1,10 @@
+const express=require('express');
+const path=require('path');
+const apiRoutes=require('./routes/api');
+require('dotenv').config();
+const app=express();
+app.use(express.json());
+app.use(express.static(path.join(__dirname,'public')));
+app.use('/api',apiRoutes);
+const PORT=process.env.PORT||3000;
+app.listen(PORT,()=>console.log(`Support Graph Portal running on http://localhost:${PORT}`));
