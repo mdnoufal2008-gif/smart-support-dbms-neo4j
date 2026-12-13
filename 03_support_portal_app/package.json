@@ -1,0 +1,13 @@
+{
+  "name": "smart-support-graph-portal",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "neo4j-driver": "^6.3.2"
+  }
+}
