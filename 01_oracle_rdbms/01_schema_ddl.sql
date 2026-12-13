@@ -1,0 +1,12 @@
+CREATE TABLE CUST(cust_id NUMBER PRIMARY KEY,name VARCHAR2(50) NOT NULL,email VARCHAR2(100) UNIQUE NOT NULL,created_at DATE DEFAULT SYSDATE);
+CREATE TABLE CUST_PHONE(cust_id NUMBER,phone VARCHAR2(15),PRIMARY KEY(cust_id,phone),FOREIGN KEY(cust_id) REFERENCES CUST(cust_id));
+CREATE TABLE DEPT(dept_id NUMBER PRIMARY KEY,name VARCHAR2(50) NOT NULL);
+CREATE TABLE AGENT(agent_id NUMBER PRIMARY KEY,name VARCHAR2(50) NOT NULL,email VARCHAR2(100) UNIQUE NOT NULL,role VARCHAR2(50),dept_id NUMBER,FOREIGN KEY(dept_id) REFERENCES DEPT(dept_id));
+CREATE TABLE AGENT_SKILL(agent_id NUMBER,skill_tag VARCHAR2(50),PRIMARY KEY(agent_id,skill_tag),FOREIGN KEY(agent_id) REFERENCES AGENT(agent_id));
+CREATE TABLE CAT(cat_id NUMBER PRIMARY KEY,name VARCHAR2(50) NOT NULL);
+CREATE TABLE TICKET(ticket_id NUMBER PRIMARY KEY,cust_id NUMBER NOT NULL,agent_id NUMBER,cat_id NUMBER,subject VARCHAR2(100) NOT NULL,description VARCHAR2(500),priority VARCHAR2(20),status VARCHAR2(20),channel VARCHAR2(20),created_at DATE DEFAULT SYSDATE,resolved_at DATE,FOREIGN KEY(cust_id) REFERENCES CUST(cust_id),FOREIGN KEY(agent_id) REFERENCES AGENT(agent_id),FOREIGN KEY(cat_id) REFERENCES CAT(cat_id),CHECK(priority IN('High','Medium','Low')),CHECK(status IN('Open','In Progress','Resolved','Closed')),CHECK(channel IN('Email','Chat','App')));
+CREATE TABLE MSG(ticket_id NUMBER,message_seq_no NUMBER,sender_type VARCHAR2(20),content VARCHAR2(500),created_at DATE DEFAULT SYSDATE,PRIMARY KEY(ticket_id,message_seq_no),FOREIGN KEY(ticket_id) REFERENCES TICKET(ticket_id));
+CREATE TABLE ATTACH(ticket_id NUMBER,message_seq_no NUMBER,attachment_seq_no NUMBER,file_url VARCHAR2(200),file_type VARCHAR2(30),PRIMARY KEY(ticket_id,message_seq_no,attachment_seq_no),FOREIGN KEY(ticket_id,message_seq_no) REFERENCES MSG(ticket_id,message_seq_no));
+CREATE TABLE ARTICLE(article_id NUMBER PRIMARY KEY,cat_id NUMBER,title VARCHAR2(100),content VARCHAR2(500),created_at DATE DEFAULT SYSDATE,FOREIGN KEY(cat_id) REFERENCES CAT(cat_id));
+CREATE TABLE AI_SUGG(sugg_id NUMBER PRIMARY KEY,ticket_id NUMBER,article_id NUMBER,suggested_response VARCHAR2(500),conf_score NUMBER(4,2),FOREIGN KEY(ticket_id) REFERENCES TICKET(ticket_id),FOREIGN KEY(article_id) REFERENCES ARTICLE(article_id),CHECK(conf_score>=0 AND conf_score<=1));
+CREATE TABLE FEEDBACK(feedback_id NUMBER PRIMARY KEY,ticket_id NUMBER UNIQUE,rating NUMBER,comments VARCHAR2(300),created_at DATE DEFAULT SYSDATE,FOREIGN KEY(ticket_id) REFERENCES TICKET(ticket_id),CHECK(rating BETWEEN 1 AND 5));
